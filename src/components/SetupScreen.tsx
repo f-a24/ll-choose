@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For } from 'solid-js';
 import {
   Box,
   Button,
@@ -39,6 +39,16 @@ export default function SetupScreen(props: Props) {
     else next.add(group);
     setExpanded(next);
   };
+
+  /** ページ内検索で中身が表示されたときに、開いた状態へそろえる */
+  const open = (group: string) => {
+    if (expanded().has(group)) return;
+    setExpanded(new Set(expanded()).add(group));
+  };
+
+  /** 開閉ボタンと一覧を aria-controls で結ぶための id */
+  const panelId = (group: string) =>
+    `members-${groups().findIndex(([g]) => g === group)}`;
 
   const toggleMember = (key: string) => {
     const next = new Set(props.selected);
@@ -180,9 +190,12 @@ export default function SetupScreen(props: Props) {
                     </Stack>
                     <IconButton
                       color="primary"
-                      aria-label={`${group} のメンバー一覧を開閉`}
+                      class="expand-button"
+                      // 開閉の状態は aria-expanded が伝えるので、名前には含めない
+                      aria-label={`${group} のメンバー一覧`}
                       // Solid 2 では真偽値の属性は「有無」になるため、ARIA 用に文字列で渡す
                       aria-expanded={isOpen() ? 'true' : 'false'}
+                      aria-controls={panelId(group)}
                       sx={{ p: 0 }}
                       onClick={() => toggleExpanded(group)}
                     >
@@ -198,7 +211,18 @@ export default function SetupScreen(props: Props) {
                   </Box>
                 </Stack>
 
-                <Show when={isOpen()}>
+                {/*
+                  閉じている間も DOM には残し、hidden="until-found" で隠す。
+                  ページ内検索でメンバー名がヒットすると、ブラウザが hidden を外して
+                  beforematch を発火するので、開閉状態をそれに合わせる。
+                  (非対応ブラウザではただの hidden として動く)
+                  レイアウト用の display は hidden を打ち消さないよう内側の Box に付ける
+                */}
+                <div
+                  id={panelId(group)}
+                  hidden={isOpen() ? undefined : 'until-found'}
+                  onBeforeMatch={() => open(group)}
+                >
                   <Box
                     sx={{
                       display: 'grid',
@@ -250,7 +274,7 @@ export default function SetupScreen(props: Props) {
                       )}
                     </For>
                   </Box>
-                </Show>
+                </div>
               </Box>
             );
           }}
@@ -268,6 +292,7 @@ export default function SetupScreen(props: Props) {
       {/* 開始バー。本文と重ならないよう外側 Stack に pb を入れている */}
       <Paper
         elevation={8}
+        class="start-bar"
         sx={{
           position: 'fixed',
           left: 0,

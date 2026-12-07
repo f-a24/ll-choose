@@ -111,10 +111,10 @@ export default function ResultScreen(props: Props) {
       a.download = `ll-choose-${props.mode}-${new Date().toISOString().slice(0, 10)}.png`;
       a.click();
     } catch {
+      // 読み終える前に消えないよう、自動では閉じずに利用者が閉じるまで表示する
       setError(
         '画像の保存に失敗しました。この画面を表示したままもう一度お試しください。',
       );
-      setTimeout(() => setError(null), 6000);
     } finally {
       clearTimeout(timer);
       setSaving(false);
@@ -158,11 +158,13 @@ export default function ResultScreen(props: Props) {
         >
           グループ
         </Typography>
+        {/* 押すたびに選択が切り替わるトグルなので、状態を aria-pressed で伝える (色だけに頼らない) */}
         <Stack direction="row" sx={{ mt: 0.5, flexWrap: 'wrap', gap: 1 }}>
           <Chip
             label="すべて"
             color={groupFilter().size === 0 ? 'primary' : 'default'}
             variant={groupFilter().size === 0 ? 'filled' : 'outlined'}
+            aria-pressed={groupFilter().size === 0 ? 'true' : 'false'}
             onClick={() => setGroupFilter(new Set())}
           />
           <For each={groups()}>
@@ -171,6 +173,7 @@ export default function ResultScreen(props: Props) {
                 label={g}
                 color={groupFilter().has(g) ? 'primary' : 'default'}
                 variant={groupFilter().has(g) ? 'filled' : 'outlined'}
+                aria-pressed={groupFilter().has(g) ? 'true' : 'false'}
                 onClick={() => toggleGroup(g)}
               />
             )}

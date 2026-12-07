@@ -69,15 +69,34 @@ describe('SetupScreen', () => {
 
   it('初期状態ではメンバー一覧を閉じている', () => {
     setup();
-    expect(screen.queryByText('キャラA1')).toBeNull();
+    expect(screen.getByText('キャラA1')).not.toBeVisible();
+  });
+
+  it('閉じた一覧はページ内検索で見つかるよう hidden="until-found" で隠す', () => {
+    setup();
+    const panel = screen.getByText('キャラA1').closest('[hidden]');
+    expect(panel).toHaveAttribute('hidden', 'until-found');
   });
 
   it('グループの開閉ボタンを押すとメンバー一覧が開く', () => {
     setup();
     toggleGroup('グループA');
-    expect(screen.getByText('キャラA1')).toBeInTheDocument();
-    expect(screen.getByText('キャラA2')).toBeInTheDocument();
-    expect(screen.queryByText('キャラB1')).toBeNull();
+    expect(screen.getByText('キャラA1')).toBeVisible();
+    expect(screen.getByText('キャラA2')).toBeVisible();
+    expect(screen.getByText('キャラB1')).not.toBeVisible();
+  });
+
+  it('ページ内検索で一覧が表示されたら、開閉ボタンも開いた状態になる', () => {
+    const { container } = setup();
+    const panel = screen.getByText('キャラA1').closest('[hidden]')!;
+    // ブラウザは hidden を外してから beforematch を発火する
+    panel.removeAttribute('hidden');
+    fireEvent(panel, new Event('beforematch', { bubbles: true }));
+    const button = container.querySelector(
+      `[aria-controls="${panel.id}"]`,
+    ) as HTMLElement;
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('キャラA1')).toBeVisible();
   });
 
   it('開閉ボタンはキーボード操作できる button で、開閉状態を aria-expanded で伝える', () => {
@@ -93,8 +112,8 @@ describe('SetupScreen', () => {
     setup();
     toggleGroup('グループA');
     toggleGroup('グループB');
-    expect(screen.getByText('キャラA1')).toBeInTheDocument();
-    expect(screen.getByText('キャラB1')).toBeInTheDocument();
+    expect(screen.getByText('キャラA1')).toBeVisible();
+    expect(screen.getByText('キャラB1')).toBeVisible();
   });
 
   it('キャストモードではキャスト名を主に表示する', () => {

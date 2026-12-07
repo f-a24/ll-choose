@@ -5,6 +5,31 @@
   color-scheme: light;
 }
 
+/*
+ * Web フォント (M PLUS Rounded 1c) が届く前の代替フォントを、同じ見た目の大きさに
+ * そろえて、差し替え時の文字サイズの変化とレイアウトのずれを抑える。
+ * 和文が主なので、全角文字の大きさ (ic-height) を基準にする
+ */
+body {
+  font-size-adjust: ic-height from-font;
+}
+
+/*
+ * 設定画面の下端に固定した開始バーの裏に、Tab で移動したチェックボックスなどが
+ * 隠れないよう、バーの高さ分だけスクロール位置に余白を取る
+ */
+html:has(.start-bar) {
+  scroll-padding-bottom: 7rem;
+}
+
+/* アイコンだけのボタンは、タッチ操作では指で押せる大きさ (44px 四方) を確保する */
+@media (pointer: coarse) {
+  .expand-button {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+
 /* 短い見出しは行の長さを揃えて折り返す */
 h1,
 h2,

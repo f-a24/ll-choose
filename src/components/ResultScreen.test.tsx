@@ -124,6 +124,22 @@ describe('ResultScreen', () => {
     expect(visibleLabels()).toHaveLength(12);
   });
 
+  it('グループチップは押されているかを aria-pressed で伝える', () => {
+    setup();
+    const chipOf = (label: HTMLElement) => label.closest('[aria-pressed]')!;
+    expect(chipOf(allGroupsChip())).toHaveAttribute('aria-pressed', 'true');
+    expect(chipOf(groupChip('グループB'))).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    fireEvent.click(groupChip('グループB'));
+    expect(chipOf(allGroupsChip())).toHaveAttribute('aria-pressed', 'false');
+    expect(chipOf(groupChip('グループB'))).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
   it('グループチップは指定した並び順で表示する', () => {
     const { container } = setup();
     const text = container.textContent ?? '';
@@ -188,5 +204,9 @@ describe('ResultScreen の画像保存', () => {
 
     expect(screen.getByText(/画像の保存に失敗しました/)).toBeInTheDocument();
     expect(saveButton().disabled).toBe(false);
+
+    // エラーは時間が経っても自動では消さない
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(screen.getByText(/画像の保存に失敗しました/)).toBeInTheDocument();
   });
 });
