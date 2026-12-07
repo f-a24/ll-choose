@@ -13,6 +13,9 @@
     "noEmit": true,
     "jsx": "preserve",
     "jsxImportSource": "solid-js",
+    "paths": {
+      "@suid/*": ["./src/vendor/suid/*"]
+    },
     "types": ["vite/client"],
     "strict": true,
     "noUnusedLocals": true,
