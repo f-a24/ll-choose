@@ -3,7 +3,7 @@ import { Theme } from "../styles";
 import { ToolbarClasses } from "./toolbarClasses";
 import { SxProps } from "@suid/system";
 import { ElementType, OverridableStringUnion } from "@suid/types";
-import { JSXElement } from "solid-js";
+import type { JSXElement } from "@suid/types";
 
 export interface ToolbarPropsVariantOverrides {}
 

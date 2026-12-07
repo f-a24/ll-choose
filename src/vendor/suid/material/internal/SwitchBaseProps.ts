@@ -1,7 +1,8 @@
 import { OverrideProps } from "../OverridableComponent";
 import { SwitchBaseClasses } from "./switchBaseClasses";
 import { ElementType, Ref, ChangeEvent } from "@suid/types";
-import { JSX, JSXElement } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import type { JSXElement } from "@suid/types";
 
 export interface SwitchBasePropsVariantOverrides {}
 

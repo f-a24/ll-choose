@@ -14,8 +14,9 @@ import {
 } from "@suid/types";
 import { randomString } from "@suid/utils";
 import clsx from "clsx";
-import { createMemo, splitProps, mergeProps } from "solid-js";
-import { ComponentProps as _ComponentProps, JSX } from "solid-js";
+import { createMemo } from "solid-js";
+import { splitProps, mergeProps } from "@suid/utils/solidCompat";
+import type { ComponentProps as _ComponentProps, JSX } from "@solidjs/web";
 
 export interface ComponentProps<T, O> {
   ownerState: O;

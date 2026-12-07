@@ -1,4 +1,4 @@
-import { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export type EventParam<T = HTMLElement, E extends Event = Event> = E & {
   currentTarget: T;

@@ -4,7 +4,7 @@ import { ContainerClasses } from "./containerClasses";
 import { SxProps } from "@suid/system";
 import { Breakpoint } from "@suid/system/createTheme/createBreakpoints";
 import { ElementType } from "@suid/types";
-import { JSXElement } from "solid-js";
+import type { JSXElement } from "@suid/types";
 
 export interface ContainerTypeMap<P = {}, D extends ElementType = "div"> {
   name: "MuiContainer";

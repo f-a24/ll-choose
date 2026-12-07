@@ -8,12 +8,12 @@ import clsx from "clsx";
 import {
   createEffect,
   createSignal,
+  createStore,
   For,
-  mergeProps,
   onCleanup,
-  splitProps,
+  onSettled,
 } from "solid-js";
-import { createMutable } from "solid-js/store";
+import { mergeProps, splitProps } from "@suid/utils/solidCompat";
 
 const $ = createComponentFactory<TouchRipplePropsTypeMap>()({
   name: "MuiTouchRipple",
@@ -138,7 +138,8 @@ const TouchRipple = $.defineComponent(function TouchRipple(inProps) {
       };
     }[]
   >([]);
-  const inState = createMutable<Record<number, boolean>>({});
+  // ll-choose: createMutable は廃止されたため createStore + draft setter にしている
+  const [inState, setInState] = createStore<Record<number, boolean>>({});
 
   let rippleCallback: (() => void) | undefined;
   // Used to filter out mouse emulated events on mobile.
@@ -155,8 +156,7 @@ const TouchRipple = $.defineComponent(function TouchRipple(inProps) {
     if (startTimer) clearTimeout(startTimer);
   });
 
-  createEffect(() => {
-    ripples();
+  createEffect(ripples, () => {
     if (rippleCallback) {
       rippleCallback();
       rippleCallback = undefined;
@@ -172,7 +172,9 @@ const TouchRipple = $.defineComponent(function TouchRipple(inProps) {
   }) => {
     const id = counter++;
     activeIds.push(id);
-    inState[id] = true;
+    setInState((s) => {
+      s[id] = true;
+    });
     setRipples((oldRipples) => [
       ...oldRipples,
       {
@@ -310,7 +312,9 @@ const TouchRipple = $.defineComponent(function TouchRipple(inProps) {
       return;
     }
 
-    for (const id in inState) inState[id] = false;
+    setInState((s) => {
+      for (const id in s) s[id] = false;
+    });
 
     startTimerCommit = undefined;
 
@@ -323,9 +327,11 @@ const TouchRipple = $.defineComponent(function TouchRipple(inProps) {
     stop,
   };
 
-  if (typeof props.ref === "function") {
-    props.ref(actions as any);
-  }
+  // ll-choose: 本体で props.ref を直接読むと Solid 2 では警告されるため、描画が落ち着いてから渡す
+  onSettled(() => {
+    const ref = props.ref;
+    if (typeof ref === "function") ref(actions as any);
+  });
 
   return (
     <TouchRippleRoot
@@ -345,7 +351,9 @@ const TouchRipple = $.defineComponent(function TouchRipple(inProps) {
               setRipples((oldRipples) =>
                 oldRipples.filter((v) => v.id !== data.id)
               );
-              delete inState[data.id];
+              setInState((s) => {
+                delete s[data.id];
+              });
             }}
             classes={{
               ripple: clsx(props.classes.ripple, touchRippleClasses.ripple),

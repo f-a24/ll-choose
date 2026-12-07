@@ -10,7 +10,8 @@ import {
   OverridableTypeMap,
   OverrideProps,
 } from "@suid/types";
-import { JSX, JSXElement } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import type { JSXElement } from "@suid/types";
 
 export interface ButtonPropsVariantOverrides {}
 

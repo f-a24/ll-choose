@@ -128,7 +128,7 @@ const ToggleButtonGroup = $.component(function ToggleButtonGroup({
   props,
 }) {
   return (
-    <ToggleButtonGroupContext.Provider
+    <ToggleButtonGroupContext
       value={{
         get class() {
           return classes.grouped;
@@ -182,7 +182,7 @@ const ToggleButtonGroup = $.component(function ToggleButtonGroup({
       >
         {props.children}
       </ToggleButtonGroupRoot>
-    </ToggleButtonGroupContext.Provider>
+    </ToggleButtonGroupContext>
   );
 });
 

@@ -17,7 +17,7 @@ import {
   createEffect,
   createMemo,
   createRenderEffect,
-  onMount,
+  onSettled,
 } from "solid-js";
 
 type OwnerState = Pick<
@@ -430,15 +430,16 @@ const Chip = $.component(function Chip({
   const avatar = children(() => props.avatar);
   const icon = children(() => props.icon);
 
+  // ll-choose: Solid 2 向けに render effect を分割形式に、onMount を onSettled に書き換え
   const DeleteIcon = () => {
-    createRenderEffect(() => {
-      const element = deleteIcon();
-      if (isElement(element)) {
-        addElementClass(element, classes.deleteIcon);
+    createRenderEffect(
+      () => ({ element: deleteIcon(), className: classes.deleteIcon }),
+      ({ element, className }) => {
+        if (isElement(element)) addElementClass(element, className);
       }
-    });
+    );
 
-    onMount(() => {
+    onSettled(() => {
       const element = deleteIcon();
       if (element instanceof SVGElement || element instanceof HTMLElement)
         element.onclick = handleDeleteIconClick;
@@ -462,31 +463,38 @@ const Chip = $.component(function Chip({
   };
 
   const Avatar = () => {
-    createRenderEffect(() => {
-      const element = avatar();
-      if (isElement(element)) addElementClass(element, classes.avatar);
-    });
+    createRenderEffect(
+      () => ({ element: avatar(), className: classes.avatar }),
+      ({ element, className }) => {
+        if (isElement(element)) addElementClass(element, className);
+      }
+    );
     return <>{avatar()}</>;
   };
 
   const Icon = () => {
-    createRenderEffect(() => {
-      const element = icon();
-      if (isElement(element)) addElementClass(element, classes.icon);
-    });
+    createRenderEffect(
+      () => ({ element: icon(), className: classes.icon }),
+      ({ element, className }) => {
+        if (isElement(element)) addElementClass(element, className);
+      }
+    );
     return <>{icon()}</>;
   };
 
-  createEffect(() => {
-    if (import.meta.env.DEV) {
-      if (avatar() && Icon()) {
-        console.error(
-          "MUI: The Chip component can not handle the avatar " +
-            "and the icon prop at the same time. Pick one."
-        );
+  if (import.meta.env.DEV) {
+    // ll-choose: 1 系は effect 内で Icon() を呼んでいたが、判定には icon() で足りる
+    createEffect(
+      () => !!avatar() && !!icon(),
+      (both) => {
+        if (both)
+          console.error(
+            "MUI: The Chip component can not handle the avatar " +
+              "and the icon prop at the same time. Pick one."
+          );
       }
-    }
-  });
+    );
+  }
 
   const $ChipRoot = redefine(ChipRoot, "input", "div");
 

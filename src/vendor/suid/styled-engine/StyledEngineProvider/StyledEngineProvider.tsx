@@ -2,7 +2,7 @@ import StyledEngineContext, {
   StyledEngineContextValue,
   defaultStyledEngineContextValue,
 } from "./StyledEngineContext";
-import { JSXElement } from "solid-js";
+import type { JSXElement } from "@suid/types";
 
 export default function StyledEngineProvider(
   inProps: {
@@ -26,8 +26,8 @@ export default function StyledEngineProvider(
     },
   };
   return (
-    <StyledEngineContext.Provider value={value}>
+    <StyledEngineContext value={value}>
       {inProps.children}
-    </StyledEngineContext.Provider>
+    </StyledEngineContext>
   );
 }

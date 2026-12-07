@@ -28,6 +28,6 @@ export interface FormControlState
 /**
  * @ignore - internal component.
  */
-const FormControlContext = createContext<FormControlState | undefined>();
+const FormControlContext = createContext<FormControlState | null>(null);
 
 export default FormControlContext;

@@ -1,4 +1,4 @@
-import { JSXElement } from "solid-js";
+import type { JSXElement } from "@suid/types";
 
 export interface CssBaselineTypeMap<P = {}> {
   name: "MuiCssBaseline";

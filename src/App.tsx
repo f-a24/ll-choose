@@ -55,24 +55,29 @@ export default function App() {
   });
 
   // SPA なので画面が切り替わるたびにタブのタイトルも更新する
-  createEffect(() => {
-    const s = session();
-    const screen = !s
-      ? '対象を選ぶ'
-      : s.state.done
-        ? 'ランキング結果'
-        : 'どちらが好き？';
-    document.title = screen + ' | LoveLive! Choose';
-  });
+  createEffect(
+    () => {
+      const s = session();
+      return !s
+        ? '対象を選ぶ'
+        : s.state.done
+          ? 'ランキング結果'
+          : 'どちらが好き？';
+    },
+    screen => {
+      document.title = screen + ' | LoveLive! Choose';
+    },
+  );
 
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
       <AppBar position="static" color="transparent" elevation={0}>
         <Toolbar sx={{ maxWidth: 900, width: '100%', mx: 'auto' }}>
           {/* ロゴがページの主見出し。LCP 候補なので優先して読み込み、サイズを指定してずれを防ぐ */}
+          {/* public/ のファイルは "/" から書くと、ビルド時に base (/ll-choose/) 付きの URL になる */}
           <h1 style={{ margin: 0, 'line-height': 0 }}>
             <img
-              src="./logo.svg"
+              src="/logo.svg"
               alt="LoveLive! Choose"
               width="177"
               height="64"

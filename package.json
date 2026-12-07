@@ -14,13 +14,15 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@solidjs/web": "^2.0.5",
     "clsx": "^2.1.1",
     "csstype": "^3.2.4",
     "html-to-image": "^1.11.13",
-    "solid-js": "^1.9.19"
+    "solid-js": "^2.0.5"
   },
   "devDependencies": {
-    "@solidjs/testing-library": "^0.8.10",
+    "@solidjs/testing-library": "^1.0.0-rc.2",
+    "@solidjs/vite-plugin": "^3.0.1",
     "@testing-library/jest-dom": "^7.0.1",
     "eslint-plugin-solid": "^0.20.0",
     "happy-dom": "^21.0.4",
@@ -28,7 +30,6 @@
     "oxlint": "^1.94.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
-    "vite-plugin-solid": "^2.11.17",
     "vitest": "^5.1.1"
   }
 }

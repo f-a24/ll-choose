@@ -4,7 +4,7 @@ import {
   OverridableComponent,
   OverridableTypeMap,
 } from "@suid/types";
-import { JSXElement } from "solid-js";
+import type { JSXElement } from "@suid/types";
 
 function defineComponent<M extends OverridableTypeMap>(
   cb: (

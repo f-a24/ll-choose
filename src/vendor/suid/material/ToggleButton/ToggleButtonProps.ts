@@ -4,7 +4,7 @@ import { Theme } from "../styles";
 import { ToggleButtonClasses } from "./toggleButtonClasses";
 import { SxProps } from "@suid/system";
 import { ElementType, EventParam, OverridableStringUnion } from "@suid/types";
-import { JSXElement } from "solid-js";
+import type { JSXElement } from "@suid/types";
 
 export interface ToggleButtonPropsSizeOverrides {}
 

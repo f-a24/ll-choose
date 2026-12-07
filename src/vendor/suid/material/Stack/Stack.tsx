@@ -11,7 +11,8 @@ import mergeSxObjects from "@suid/system/mergeSxObjects";
 import { createUnarySpacing } from "@suid/system/spacing";
 import extendSxProp from "@suid/system/styleFunctionSx/extendSxProp";
 import StyledProps from "@suid/system/styledProps";
-import { JSXElement, Show } from "solid-js";
+import { Show } from "solid-js";
+import type { JSXElement } from "@suid/types";
 
 const $ = createComponentFactory<StackTypeMap>()({
   name: "MuiStack",

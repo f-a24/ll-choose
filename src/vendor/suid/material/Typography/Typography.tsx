@@ -8,7 +8,7 @@ import createComponentFactory from "@suid/base/createComponentFactory";
 import { splitSxProps } from "@suid/system/styleFunctionSx/extendSxProp";
 import { ElementType, InPropsOf } from "@suid/types";
 import clsx from "clsx";
-import { mergeProps, splitProps } from "solid-js";
+import { mergeProps, splitProps } from "@suid/utils/solidCompat";
 
 type OwnerState = Pick<
   InPropsOf<TypographyTypeMap>,

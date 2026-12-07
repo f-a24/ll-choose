@@ -1,11 +1,5 @@
-import {
-  children,
-  Component,
-  createComponent,
-  createContext,
-  JSX,
-  useContext,
-} from "solid-js";
+import { children, Component, createComponent, createContext, useContext } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export const $INSPECT = Symbol("solid-inspect");
 
@@ -21,10 +15,10 @@ type PrivateComponentObject<T extends Record<string, any> = any> =
 
 export type InspectResult = JSX.Element | ComponentObject;
 
-export const InspectContext = createContext<{ enabled: boolean }>();
+export const InspectContext = createContext<{ enabled: boolean } | null>(null);
 
 export function inspectChildren(fn: () => JSX.Element): () => InspectResult[] {
-  const cb = createComponent(InspectContext.Provider, {
+  const cb = createComponent(InspectContext, {
     value: { enabled: true },
     get children() {
       return fn();

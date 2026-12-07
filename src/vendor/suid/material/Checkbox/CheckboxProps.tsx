@@ -4,7 +4,7 @@ import { CheckboxClasses } from "./checkboxClasses";
 import { SxProps } from "@suid/system";
 import { RefProp } from "@suid/system/createRef";
 import { ElementType, OverridableStringUnion } from "@suid/types";
-import { JSXElement } from "solid-js";
+import type { JSXElement } from "@suid/types";
 
 export interface CheckboxPropsSizeOverrides {}
 

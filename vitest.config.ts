@@ -1,11 +1,11 @@
 import { defineConfig } from 'vitest/config';
-import solid from 'vite-plugin-solid';
+import solid from '@solidjs/vite-plugin';
 import { suidAlias } from './vite.config.ts';
 
 // solid-js の開発用ビルドを読ませる必要があるため、本番ビルド設定とは分けている
 export default defineConfig({
-  // hot: false … HMR (solid-refresh) が有効だとテストで読み込みに失敗する
-  plugins: [solid({ hot: false })],
+  // refresh: false … テストでは HMR (solid-refresh) は不要
+  plugins: [solid({ refresh: false })],
   resolve: {
     alias: [suidAlias],
     conditions: ['development', 'browser'],

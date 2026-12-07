@@ -5,7 +5,8 @@ import { ButtonBaseClasses } from "./buttonBaseClasses";
 import { RefProp } from "@suid/system/createRef";
 import SxProps from "@suid/system/sxProps";
 import { ElementType, OverridableTypeMap } from "@suid/types";
-import { JSX, JSXElement } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import type { JSXElement } from "@suid/types";
 
 export interface ButtonBaseTypeMap<P = {}, D extends ElementType = "button"> {
   name: "MuiButtonBase";

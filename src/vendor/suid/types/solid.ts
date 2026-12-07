@@ -1,7 +1,8 @@
 /**
  * @source https://github.com/DefinitelyTyped/DefinitelyTyped/blob/3198434bf6a22f1a541e065ff54564a9a72aff69/types/react/index.d.ts
  */
-import { JSX, Component, ComponentProps } from "solid-js";
+import { Component } from "solid-js";
+import type { JSX, ComponentProps } from "@solidjs/web";
 
 export {};
 
@@ -40,3 +41,6 @@ export type ComponentPropsWithRef<T extends ElementType> = PropsWithRef<
 >;
 
 export type JSXElementConstructor<P> = (props: P) => JSX.Element | null;
+
+/** Solid 1 の `JSXElement` に相当する型 (Solid 2 では `JSX.Element` を使う) */
+export type JSXElement = JSX.Element;

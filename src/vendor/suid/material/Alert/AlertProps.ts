@@ -7,7 +7,7 @@ import {
   OverridableStringUnion,
   OverrideProps,
 } from "@suid/types";
-import { JSXElement } from "solid-js";
+import type { JSXElement } from "@suid/types";
 
 export type AlertColor = "success" | "info" | "warning" | "error";
 

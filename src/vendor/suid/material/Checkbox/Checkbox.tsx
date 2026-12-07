@@ -9,7 +9,7 @@ import { CheckboxTypeMap } from "./CheckboxProps";
 import checkboxClasses, { getCheckboxUtilityClass } from "./checkboxClasses";
 import createComponentFactory from "@suid/base/createComponentFactory";
 import { alpha } from "@suid/system";
-import { mergeProps, splitProps } from "solid-js";
+import { mergeProps, splitProps } from "@suid/utils/solidCompat";
 
 const $ = createComponentFactory<CheckboxTypeMap>()({
   name: "MuiCheckbox",
@@ -120,7 +120,7 @@ const Checkbox = $.component(function Checkbox({ allProps, classes, props }) {
   const allClasses = mergeProps(() => props.classes || {}, classes);
 
   return (
-    <SvgIconContext.Provider
+    <SvgIconContext
       value={{
         get fontSize() {
           return props.size;
@@ -139,7 +139,7 @@ const Checkbox = $.component(function Checkbox({ allProps, classes, props }) {
         checkedIcon={indeterminateIcon()}
         ownerState={allProps}
       />
-    </SvgIconContext.Provider>
+    </SvgIconContext>
   );
 });
 

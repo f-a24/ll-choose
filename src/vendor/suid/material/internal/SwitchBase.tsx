@@ -10,7 +10,9 @@ import createComponentFactory from "@suid/base/createComponentFactory";
 import createRef from "@suid/system/createRef";
 import { InPropsOf } from "@suid/types";
 import clsx from "clsx";
-import { createEffect, mergeProps, JSXElement } from "solid-js";
+import { createEffect } from "solid-js";
+import { mergeProps } from "@suid/utils/solidCompat";
+import type { JSXElement } from "@suid/types";
 
 type OwnerState = InPropsOf<SwitchBaseTypeMap> & {
   size?: string;
@@ -110,11 +112,13 @@ const SwitchBase = $.component(function SwitchBase({
     }
   };
 
-  createEffect(() => {
-    if (formControlLabel) {
-      formControlLabel.setDisabled(!!disabled());
+  // ll-choose: Solid 2 向けに effect を分割形式に書き換え (DOM・外部への反映は反映側で行う)
+  createEffect(
+    () => !!disabled(),
+    (value) => {
+      formControlLabel?.setDisabled(value);
     }
-  });
+  );
 
   const hasLabelFor = () => props.type === "checkbox" || props.type === "radio";
 
@@ -131,13 +135,14 @@ const SwitchBase = $.component(function SwitchBase({
   const element = createRef(() => props.inputRef);
   const inputValue = () => props.value ?? formControlLabel?.value;
 
-  createEffect(() => {
-    if (typeof props.defaultChecked === "boolean")
-      element.ref.defaultChecked = props.defaultChecked;
-  });
+  createEffect(
+    () => props.defaultChecked,
+    (value) => {
+      if (typeof value === "boolean") element.ref.defaultChecked = value;
+    }
+  );
 
-  createEffect(() => {
-    const value = checked();
+  createEffect(checked, (value) => {
     if (typeof value === "boolean") element.ref.checked = value;
   });
 
@@ -194,14 +199,14 @@ const SwitchBase = $.component(function SwitchBase({
           if (typeof otherProps.onClick === "function")
             otherProps.onClick(event);
         }}
-        readOnly={props.readOnly}
+        readonly={props.readOnly}
         ref={(e) => {
           element(e);
           if (!props.inputRef) formControlLabel?.inputRef?.(e);
         }}
         required={props.required}
         ownerState={ownerState}
-        tabIndex={props.tabIndex}
+        tabindex={props.tabIndex}
         type={props.type}
         value={inputValue()}
         {...(props.inputProps || {})}

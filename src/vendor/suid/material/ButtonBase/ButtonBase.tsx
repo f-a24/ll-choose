@@ -11,16 +11,9 @@ import createRef from "@suid/system/createRef";
 import { InPropsOf, EventParam, PropsOf } from "@suid/types";
 import useIsFocusVisible from "@suid/utils/useIsFocusVisible";
 import clsx from "clsx";
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  JSX,
-  mergeProps,
-  onMount,
-  Show,
-  splitProps,
-} from "solid-js";
+import { createEffect, createMemo, createSignal, onSettled, Show } from "solid-js";
+import { mergeProps, splitProps } from "@suid/utils/solidCompat";
+import type { JSX } from "@solidjs/web";
 
 type OwnerState = Pick<InPropsOf<ButtonBaseTypeMap>, "disabled"> & {
   focusVisible: boolean;
@@ -154,33 +147,42 @@ const ButtonBase = $.defineComponent(function ButtonBase(inProps) {
   };
   const classes = $.useClasses(ownerState);
 
-  onMount(() => {
+  // ll-choose: Solid 2 向けに onMount → onSettled、effect を分割形式に書き換え
+  onSettled(() => {
     setMountedState(true);
   });
 
-  createEffect(() => {
-    if (props.disabled && focusVisible()) {
-      setFocusVisible(false);
+  createEffect(
+    () => !!props.disabled && focusVisible(),
+    (shouldReset) => {
+      if (shouldReset) setFocusVisible(false);
     }
-  });
+  );
 
-  createEffect(() => {
-    if (focusVisible() && props.focusRipple && !props.disableRipple) {
-      ripple.ref.pulsate();
+  createEffect(
+    () => focusVisible() && !!props.focusRipple && !props.disableRipple,
+    (shouldPulsate) => {
+      if (shouldPulsate) ripple.ref.pulsate();
     }
-  });
+  );
 
+  // ll-choose: Solid 2 ではコンポーネント本体で props を直接読むと開発時に警告が出るため、
+  // ハンドラと設定はイベント発生時に読むようにしている
   function useRippleHandler(
     rippleAction: "start" | "stop",
-    eventCallback: JSX.EventHandlerUnion<HTMLButtonElement, any> | undefined,
-    skipRippleAction: boolean | undefined = props.disableTouchRipple
+    eventCallback: () =>
+      | JSX.EventHandlerUnion<HTMLButtonElement, any>
+      | undefined,
+    skipRippleAction: () => boolean | undefined = () =>
+      props.disableTouchRipple
   ) {
     return (event: Event) => {
-      if (typeof eventCallback === "function") {
-        eventCallback(event);
+      const callback = eventCallback();
+      if (typeof callback === "function") {
+        callback(event as any);
       }
 
-      const ignore = skipRippleAction;
+      const ignore = skipRippleAction();
       if (!ignore && ripple.ref) {
         ripple.ref[rippleAction](event);
       }
@@ -189,11 +191,11 @@ const ButtonBase = $.defineComponent(function ButtonBase(inProps) {
     };
   }
 
-  const handleMouseDown = useRippleHandler("start", props.onMouseDown);
-  const handleContextMenu = useRippleHandler("stop", props.onContextMenu);
-  const handleDragLeave = useRippleHandler("stop", props.onDragLeave);
-  const handleMouseUp = useRippleHandler("stop", props.onMouseUp);
-  const handleMouseLeave = useRippleHandler("stop", (event) => {
+  const handleMouseDown = useRippleHandler("start", () => props.onMouseDown);
+  const handleContextMenu = useRippleHandler("stop", () => props.onContextMenu);
+  const handleDragLeave = useRippleHandler("stop", () => props.onDragLeave);
+  const handleMouseUp = useRippleHandler("stop", () => props.onMouseUp);
+  const handleMouseLeave = useRippleHandler("stop", () => (event) => {
     if (focusVisible()) {
       event.preventDefault();
     }
@@ -201,13 +203,13 @@ const ButtonBase = $.defineComponent(function ButtonBase(inProps) {
       props.onMouseLeave(event);
     }
   });
-  const handleTouchStart = useRippleHandler("start", props.onTouchStart);
-  const handleTouchEnd = useRippleHandler("stop", props.onTouchEnd);
-  const handleTouchMove = useRippleHandler("stop", props.onTouchMove);
+  const handleTouchStart = useRippleHandler("start", () => props.onTouchStart);
+  const handleTouchEnd = useRippleHandler("stop", () => props.onTouchEnd);
+  const handleTouchMove = useRippleHandler("stop", () => props.onTouchMove);
 
   const handleBlur = useRippleHandler(
     "stop",
-    (event) => {
+    () => (event) => {
       focus.onBlur(event);
       if (focus.isFocusVisibleRef.current === false) {
         setFocusVisible(false);
@@ -216,7 +218,7 @@ const ButtonBase = $.defineComponent(function ButtonBase(inProps) {
         props.onFocusOut(event);
       }
     },
-    false
+    () => false
   );
 
   const handleFocus = (event: EventParam<HTMLButtonElement, FocusEvent>) => {
@@ -337,8 +339,7 @@ const ButtonBase = $.defineComponent(function ButtonBase(inProps) {
 
   const enableTouchRipple = () =>
     mountedState() && !props.disableRipple && !props.disabled;
-  // [non-reactive root]
-  const touchRipple = props.TouchRippleProps;
+
 
   return (
     <ButtonBaseRoot
@@ -355,12 +356,17 @@ const ButtonBase = $.defineComponent(function ButtonBase(inProps) {
           ? "button"
           : undefined
       }
-      aria-disabled={!isButtonComponent() && props.disabled ? true : undefined}
+      // ll-choose: Solid 2 では真偽値の属性は「有無」になるため、ARIA 用に文字列で渡す
+      aria-disabled={!isButtonComponent() && props.disabled ? "true" : undefined}
       {...otherProps}
       class={clsx(classes.root, props.class)}
       ownerState={ownerState}
       onFocusOut={handleBlur}
-      onClick={props.onClick}
+      onClick={(event) => {
+        // ll-choose: Solid 2 のイベントハンドラは束縛時に一度だけ評価されるため、呼び出し時に読む
+        const onClick = props.onClick;
+        if (typeof onClick === "function") onClick(event as any);
+      }}
       onContextMenu={handleContextMenu}
       onFocusIn={handleFocus}
       onKeyDown={handleKeyDown}
@@ -373,7 +379,8 @@ const ButtonBase = $.defineComponent(function ButtonBase(inProps) {
       onTouchMove={handleTouchMove}
       onTouchStart={handleTouchStart}
       ref={button}
-      tabIndex={props.disabled ? -1 : props.tabIndex}
+      // ll-choose: Solid 2 では組み込み属性名は小文字
+      tabindex={props.disabled ? -1 : props.tabIndex}
       as={ComponentProp()}
     >
       {props.children}
@@ -393,7 +400,7 @@ const ButtonBase = $.defineComponent(function ButtonBase(inProps) {
             }
           }}
           center={props.centerRipple}
-          {...touchRipple}
+          {...props.TouchRippleProps}
         />
       </Show>
     </ButtonBaseRoot>

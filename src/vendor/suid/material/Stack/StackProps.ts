@@ -2,7 +2,7 @@ import { OverrideProps } from "../OverridableComponent";
 import { Theme } from "../styles/createTheme";
 import { ResponsiveStyleValue, SxProps, SystemProps } from "@suid/system";
 import { ElementType } from "@suid/types";
-import { JSXElement } from "solid-js";
+import type { JSXElement } from "@suid/types";
 
 export interface StackTypeMap<P = {}, D extends ElementType = "div"> {
   name: "MuiStack";

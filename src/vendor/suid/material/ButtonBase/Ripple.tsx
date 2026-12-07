@@ -2,7 +2,7 @@ import Box from "../Box";
 import { RipplePropsTypeMap } from "./RippleProps";
 import createComponentFactory from "@suid/base/createComponentFactory";
 import clsx from "clsx";
-import { createEffect, createSignal, onCleanup } from "solid-js";
+import { createEffect, createSignal } from "solid-js";
 
 const $ = createComponentFactory<RipplePropsTypeMap>()({
   name: "MuiRipple",
@@ -52,22 +52,22 @@ const Ripple = $.component(function Ripple({ props, otherProps }) {
       }
     );
 
-  createEffect(() => {
-    if (!props.in && !leaving()) {
-      setLeaving(true);
+  // ll-choose: Solid 2 の分割形式の effect に書き換え (signal の書き込みは反映側で行う)
+  createEffect(
+    () => !props.in,
+    (out) => {
+      if (out) setLeaving(true);
     }
-  });
+  );
 
-  let timeoutId: number | undefined;
-
-  createEffect(() => {
-    if (!props.in && props.onExited) {
-      clearTimeout(timeoutId);
-      timeoutId = window.setTimeout(props.onExited, props.timeout);
+  createEffect(
+    () => (!props.in ? props.onExited : undefined),
+    (onExited) => {
+      if (!onExited) return;
+      const timeoutId = window.setTimeout(onExited, props.timeout);
+      return () => clearTimeout(timeoutId);
     }
-  });
-
-  onCleanup(() => clearTimeout(timeoutId));
+  );
 
   return (
     <Box

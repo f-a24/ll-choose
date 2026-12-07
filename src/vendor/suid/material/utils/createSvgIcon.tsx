@@ -1,5 +1,5 @@
 import SvgIcon, { SvgIconProps } from "../SvgIcon";
-import { JSXElement } from "solid-js";
+import type { JSXElement } from "@suid/types";
 
 export default function createSvgIcon(
   path: () => JSXElement,

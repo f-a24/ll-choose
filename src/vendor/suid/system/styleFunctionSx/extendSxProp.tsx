@@ -1,6 +1,6 @@
 import SxProps from "../sxProps";
 import { systemPropNames, SystemProps } from "../systemProps";
-import { mergeProps, splitProps } from "solid-js";
+import { mergeProps, splitProps } from "@suid/utils/solidCompat";
 
 type SystemPropName = (typeof systemPropNames)[number];
 

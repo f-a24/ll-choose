@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import solid from 'vite-plugin-solid';
+import solid from '@solidjs/vite-plugin';
 
 /** SUID は使う部品だけを src/vendor/suid に取り込んでいるので、そちらを参照させる */
 export const suidAlias = {

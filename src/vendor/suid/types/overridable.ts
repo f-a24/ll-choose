@@ -1,6 +1,6 @@
 import { SuidComponentType } from ".";
 import { ComponentPropsWithRef, ElementType } from "./solid";
-import { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export {};
 

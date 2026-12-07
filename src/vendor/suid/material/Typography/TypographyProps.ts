@@ -4,7 +4,7 @@ import { Variant } from "../styles/createTypography";
 import { TypographyClasses } from "./typographyClasses";
 import { SxProps, SystemProps } from "@suid/system";
 import { ElementType, OverridableStringUnion } from "@suid/types";
-import { JSXElement } from "solid-js";
+import type { JSXElement } from "@suid/types";
 
 export interface TypographyPropsVariantOverrides {}
 

@@ -13,8 +13,9 @@ import {
   SuidComponentType,
   SuidElement,
 } from "@suid/types";
-import { batch, createComputed, JSXElement, splitProps } from "solid-js";
-import { createMutable } from "solid-js/store";
+import { createMemo } from "solid-js";
+import { splitProps } from "@suid/utils/solidCompat";
+import type { JSXElement } from "@suid/types";
 
 /*@__NO_SIDE_EFFECTS__*/
 function createComponentFactory<
@@ -52,15 +53,25 @@ function createComponentFactory<
         ) as { [K in keyof S]: string };
       };
 
-      const classes: { [K in keyof S]: string } = createMutable({} as any);
+      // ll-choose: 1 系は createMutable + createComputed で書き込んでいたが、
+      // Solid 2 では計算中の書き込みが禁止されたため、memo を読むビューにしている
+      const result = haveSlotClasses
+        ? createMemo(compose)
+        : () => ({}) as { [K in keyof S]: string };
 
-      if (haveSlotClasses)
-        createComputed(() => {
-          const result = compose();
-          batch(() => {
-            for (const slot in result) classes[slot] = result[slot];
-          });
-        });
+      const classes = new Proxy({} as { [K in keyof S]: string }, {
+        get: (_, slot) => (result() as any)[slot],
+        has: (_, slot) => slot in result(),
+        ownKeys: () => Reflect.ownKeys(result()),
+        getOwnPropertyDescriptor: (_, slot) =>
+          slot in result()
+            ? {
+                configurable: true,
+                enumerable: true,
+                get: () => (result() as any)[slot],
+              }
+            : undefined,
+      });
 
       return classes as Readonly<typeof classes>;
     }

@@ -1,4 +1,9 @@
-import { createEffect, createSignal, createMemo, on, Accessor } from "solid-js";
+// ll-choose: Solid 2 向けに書き換え。
+// - 1 系の effect 内での signal 書き込み (制御時の値の同期) は不要なので削除した
+//   (制御時は value() が props.controlled() をそのまま返すため)
+// - 開発時の警告は分割形式の createEffect に書き換えた (on() は廃止)
+import { createEffect, createMemo, createSignal, untrack } from "solid-js";
+import type { Accessor } from "solid-js";
 
 export interface UseControlledProps<T = unknown> {
   /**
@@ -20,21 +25,21 @@ export interface UseControlledProps<T = unknown> {
 }
 
 export default function useControlled<T>(props: UseControlledProps<T>) {
-  // isControlled is ignored in the hook dependency lists as it should never change.
-  const isControlled = props.controlled() !== undefined;
-  const [valueState, setValue] = createSignal(props.default());
+  // 制御か非制御かは最初の値で決まり、以後は変わらない (MUI と同じ仕様) ため一度だけ読む
+  const isControlled = untrack(props.controlled) !== undefined;
+  // T が関数型の可能性があるため型推論では値形式の overload を選べない。値として渡す
+  const [valueState, setValue] = createSignal<T | undefined>(
+    untrack(props.default) as any
+  );
   const value = createMemo(() =>
     isControlled ? props.controlled() : valueState()
   );
 
-  if (isControlled)
-    createEffect(() => {
-      setValue(() => value());
-    });
-
   if (import.meta.env.DEV) {
-    createEffect(() => {
-      if (isControlled !== (props.controlled() !== undefined)) {
+    createEffect(
+      () => props.controlled() !== undefined,
+      (nowControlled) => {
+        if (isControlled === nowControlled) return;
         console.error(
           [
             `MUI: A component is changing the ${
@@ -50,37 +55,30 @@ export default function useControlled<T>(props: UseControlledProps<T>) {
           ].join("\n")
         );
       }
-    });
-
-    let first = true;
+    );
 
     createEffect(
-      on(
-        () => props.default(),
-        () => {
-          if (first) {
-            first = false;
-            return;
-          } else if (!isControlled) {
-            console.error(
-              [
-                `MUI: A component is changing the default ${
-                  props.state ?? "value"
-                } state of an uncontrolled ${
-                  props.name
-                } after being initialized. ` +
-                  `To suppress this warning opt to use a controlled ${props.name}.`,
-              ].join("\n")
-            );
-          }
-        }
-      )
+      () => props.default(),
+      () => {
+        if (isControlled) return;
+        console.error(
+          [
+            `MUI: A component is changing the default ${
+              props.state ?? "value"
+            } state of an uncontrolled ${
+              props.name
+            } after being initialized. ` +
+              `To suppress this warning opt to use a controlled ${props.name}.`,
+          ].join("\n")
+        );
+      },
+      { defer: true }
     );
   }
 
   const setValueIfUncontrolled = (newValue: T) => {
     if (!isControlled) {
-      setValue(newValue as any);
+      setValue(() => newValue);
     }
   };
 

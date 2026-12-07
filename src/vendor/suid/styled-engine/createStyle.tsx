@@ -1,3 +1,9 @@
+// ll-choose: Solid 2 向けに書き換え。
+// 1 系では render effect の中で signal (クラス名) に書き込んでいたが、Solid 2 では
+// 計算中の書き込みが禁止されたため、次の 2 段に分けている。
+//   1. スタイルオブジェクト (クラス名と CSS) の計算 … createMemo
+//   2. <style> 要素の登録と解除 … createRenderEffect の反映側
+// SSR 分岐は SPA なので削除した。
 import StyledEngineContext from "./StyledEngineProvider/StyledEngineContext";
 import mergeStyleProps from "./mergeStyleProps";
 import createStyleObject, {
@@ -10,16 +16,13 @@ import registerStyleElementUsage from "@suid/css/dom/registerStyleElementUsage";
 import unregisterStyleElementUsage from "@suid/css/dom/unregisterStyleElementUsage";
 import { randomString } from "@suid/utils";
 import {
+  createMemo,
   createRenderEffect,
-  createSignal,
-  createUniqueId,
   onCleanup,
-  sharedConfig,
   useContext,
 } from "solid-js";
-import { isServer, useAssets } from "solid-js/web";
 
-const styleCache = isServer ? undefined : new StyleCache();
+const styleCache = new StyleCache();
 
 type StyleProps =
   | undefined
@@ -36,98 +39,67 @@ function normalizeStyleProps(props: StyleProps): Record<string, any>[] {
   }
 }
 
-function createStyleId() {
-  if (!sharedConfig.context) return randomString();
-  const id = createUniqueId().replaceAll("-", "");
-  const chunkSize = 9;
-  const chunks = Math.ceil(id.length / chunkSize);
-  const ids = [];
-  for (let chunk = 1; chunk <= chunks; ++chunk) {
-    const index = (chunk - 1) * chunkSize;
-    const number = Number(id.slice(index, index + chunkSize));
-    ids.push(number.toString(32));
-  }
-  return ids.join("-");
-}
-
 function createStyle(value: () => StyleProps | undefined) {
   const context = useContext(StyledEngineContext);
-  const [name, setName] = createSignal("");
-  const componentId = createStyleId();
-  let styleElement: HTMLStyleElement | undefined;
-  let isGlobalStyleObject = false;
+  const componentId = randomString();
 
-  createRenderEffect<
-    { className?: string; styleElement?: HTMLStyleElement } | undefined
-  >((prevResult) => {
+  const style = createMemo<
+    { object: StyleObject; isGlobal: boolean } | undefined
+  >(() => {
     const propsValue = value();
-    let styleObject: StyleObject | undefined;
-
-    if (propsValue) {
-      const props = mergeStyleProps(normalizeStyleProps(propsValue));
-      isGlobalStyleObject = "@global" in props;
-      styleObject = createStyleObject({
+    if (!propsValue) return undefined;
+    const props = mergeStyleProps(normalizeStyleProps(propsValue));
+    return {
+      object: createStyleObject({
         name: "css",
         props,
         cache: styleCache,
         componentId,
-      });
+      }),
+      isGlobal: "@global" in props,
+    };
+  });
 
-      if (isServer) {
-        if (import.meta.env.DEV) {
-          if (context.injectFirst)
-            console.warn(`SUID: 'injectFirst' is not supported in SSR mode.`);
-        }
-        useAssets(() => (
-          <style
-            id={styleObject!.id}
-            innerHTML={styleObject!.rules}
-            nonce={context.cache?.nonce}
-          />
-        ));
-      } else {
-        styleElement = findStyleElement(styleObject.id);
+  /** 現在使っている <style> 要素。破棄時の解除に使う */
+  let current: { element: HTMLStyleElement; isGlobal: boolean } | undefined;
 
-        if (styleElement) {
-          registerStyleElementUsage(styleElement);
+  createRenderEffect(
+    () => style(),
+    (next) => {
+      const prev = current;
+      current = undefined;
+
+      if (next) {
+        let element = findStyleElement(next.object.id);
+        if (element) {
+          registerStyleElementUsage(element);
         } else {
-          styleElement = appendStyleElement(
-            styleObject.rules,
-            {
-              id: styleObject.id,
-              nonce: context.cache?.nonce,
-            },
+          element = appendStyleElement(
+            next.object.rules,
+            { id: next.object.id, nonce: context.cache?.nonce },
             context.injectFirst
           );
         }
-
-        if (prevResult?.styleElement) {
-          unregisterStyleElementUsage(prevResult.styleElement);
-        }
+        current = { element, isGlobal: next.isGlobal };
       }
-    }
 
-    if (typeof styleObject?.className === "string") {
-      setName(styleObject.className);
-    } else {
-      setName("");
+      // スタイルが切り替わったときは、古い要素の使用数だけ減らす (1 系と同じ)
+      if (prev) unregisterStyleElementUsage(prev.element);
     }
-
-    return {
-      className: styleObject?.className,
-      styleElement,
-    };
-  }, undefined);
+  );
 
   onCleanup(() => {
-    if (styleElement)
+    if (current)
       unregisterStyleElementUsage(
-        styleElement,
-        context.cleanupStyles ?? isGlobalStyleObject
+        current.element,
+        context.cleanupStyles ?? current.isGlobal
       );
   });
 
-  return name;
+  return () => {
+    const className = style()?.object.className;
+    return typeof className === "string" ? className : "";
+  };
 }
 
 export default createStyle;

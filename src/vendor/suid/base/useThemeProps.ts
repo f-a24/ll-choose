@@ -1,6 +1,6 @@
 import useTheme from "./useTheme";
 import { PropsOf, InPropsOf, DefaultPropsOf } from "@suid/types";
-import { mergeProps } from "solid-js";
+import { mergeProps } from "@suid/utils/solidCompat";
 
 export type ThemePropOptions<C> = {
   name: string;

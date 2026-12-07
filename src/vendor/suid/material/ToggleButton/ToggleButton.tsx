@@ -12,7 +12,8 @@ import createComponentFactory from "@suid/base/createComponentFactory";
 import { alpha } from "@suid/system/colorManipulator";
 import { InPropsOf } from "@suid/types";
 import clsx from "clsx";
-import { mergeProps, useContext } from "solid-js";
+import { useContext } from "solid-js";
+import { mergeProps } from "@suid/utils/solidCompat";
 
 const $ = createComponentFactory<ToggleButtonTypeMap>()({
   name: "MuiToggleButton",
@@ -181,7 +182,8 @@ const ToggleButton = $.component(function ToggleButton({
       onChange={allProps.onChange as any}
       value={props.value as any}
       ownerState={allProps}
-      aria-pressed={allProps.selected}
+      // ll-choose: Solid 2 では真偽値の属性は「有無」になるため、ARIA 用に文字列で渡す
+      aria-pressed={allProps.selected ? "true" : "false"}
       {...otherProps}
       component={otherProps.component as "button"}
     >

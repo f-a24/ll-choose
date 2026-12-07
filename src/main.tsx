@@ -1,4 +1,4 @@
-import { render } from 'solid-js/web';
+import { render } from '@solidjs/web';
 import { CssBaseline } from '@suid/material';
 import { ThemeProvider } from '@suid/material/styles';
 import App from './App';

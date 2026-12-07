@@ -181,7 +181,8 @@ export default function SetupScreen(props: Props) {
                     <IconButton
                       color="primary"
                       aria-label={`${group} のメンバー一覧を開閉`}
-                      aria-expanded={isOpen()}
+                      // Solid 2 では真偽値の属性は「有無」になるため、ARIA 用に文字列で渡す
+                      aria-expanded={isOpen() ? 'true' : 'false'}
                       sx={{ p: 0 }}
                       onClick={() => toggleExpanded(group)}
                     >

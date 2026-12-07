@@ -15,6 +15,6 @@ export interface FormControlLabelState {
 /**
  * @ignore - internal component.
  */
-const FormControlLabelContext = createContext<FormControlLabelState>();
+const FormControlLabelContext = createContext<FormControlLabelState | null>(null);
 
 export default FormControlLabelContext;

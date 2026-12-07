@@ -3,7 +3,7 @@ import { Theme } from "../styles";
 import { PaperClasses } from "./paperClasses";
 import SxProps from "@suid/system/sxProps";
 import { ElementType, OverridableStringUnion } from "@suid/types";
-import { JSXElement } from "solid-js";
+import type { JSXElement } from "@suid/types";
 
 export interface PaperPropsVariantOverrides {}
 

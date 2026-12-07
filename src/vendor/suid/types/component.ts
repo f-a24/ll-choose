@@ -2,7 +2,7 @@ import { OverridableTypeMap } from ".";
 import { DoRequired } from "./misc";
 import { DefaultComponentProps, OverridableComponent } from "./overridable";
 import { ElementType } from "./solid";
-import { ComponentProps as _ComponentProps, JSX } from "solid-js";
+import type { ComponentProps as _ComponentProps, JSX } from "@solidjs/web";
 
 export {};
 

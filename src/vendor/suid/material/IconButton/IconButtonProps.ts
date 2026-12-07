@@ -4,7 +4,7 @@ import { Theme } from "../styles";
 import { IconButtonClasses } from "./iconButtonClasses";
 import { SxProps } from "@suid/system";
 import { ElementType, OverridableStringUnion } from "@suid/types";
-import { JSXElement } from "solid-js";
+import type { JSXElement } from "@suid/types";
 
 export interface IconButtonPropsColorOverrides {}
 

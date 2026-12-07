@@ -101,7 +101,8 @@ const SvgIcon = $.component(function SvgIcon({
 }) {
   return (
     <SvgIconRoot
-      aria-hidden={props.titleAccess ? undefined : true}
+      // ll-choose: Solid 2 では真偽値の属性は「有無」になるため、ARIA 用に文字列で渡す
+      aria-hidden={props.titleAccess ? undefined : "true"}
       role={props.titleAccess ? "img" : undefined}
       viewBox={!props.inheritViewBox ? props.viewBox : undefined}
       {...{
