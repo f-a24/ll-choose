@@ -10,6 +10,7 @@ import type { Answer, SorterState } from './lib/sorter';
 import type { CharacterData, SortItem, SortMode } from './types';
 
 const data = characters as CharacterData;
+const base = import.meta.env.BASE_URL;
 const groupOrder = Object.keys(data);
 const allKeys = Object.entries(data).flatMap(([group, members]) =>
   members.map(m => memberKey(group, m.char)),
@@ -74,10 +75,12 @@ export default function App() {
       <AppBar position="static" color="transparent" elevation={0}>
         <Toolbar sx={{ maxWidth: 900, width: '100%', mx: 'auto' }}>
           {/* ロゴがページの主見出し。LCP 候補なので優先して読み込み、サイズを指定してずれを防ぐ */}
-          {/* public/ のファイルは "/" から書くと、ビルド時に base (/ll-choose/) 付きの URL になる */}
+          {/* JS 内の文字列は base (/ll-choose/) が自動で付かないので BASE_URL から組み立てる */}
           <h1 style={{ margin: 0, 'line-height': 0 }}>
             <img
-              src="/logo.svg"
+              src={`${base}logo-1x.webp`}
+              // index.html の preload と同じ候補にして、先読みした画像をそのまま使わせる
+              srcset={`${base}logo-1x.webp 1x, ${base}logo-2x.webp 2x, ${base}logo-3x.webp 3x`}
               alt="LoveLive! Choose"
               width="177"
               height="64"

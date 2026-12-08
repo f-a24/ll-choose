@@ -1,0 +1,10 @@
+/*
+ * Web フォント (M PLUS Rounded 1c) の @font-face 定義。
+ * 和文フォントは文字範囲ごとに細かく分割されていて定義だけで数百 KB になるため、
+ * main.tsx から動的 import して、初回描画を止める CSS とは別ファイルで後から読み込む。
+ * 実際のフォントファイルは、画面で使う文字を含む分割ファイルだけが読み込まれる
+ */
+@import '@fontsource/m-plus-rounded-1c/400.css';
+@import '@fontsource/m-plus-rounded-1c/500.css';
+@import '@fontsource/m-plus-rounded-1c/700.css';
+@import '@fontsource/m-plus-rounded-1c/800.css';

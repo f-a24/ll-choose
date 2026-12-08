@@ -5,13 +5,42 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- OS の文字サイズ設定に追従させる (非対応ブラウザでは無視される) -->
     <meta name="text-scale" content="scale" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#fdf7fa" />
     <title>LoveLive! Choose</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <meta
+      name="description"
+      content="ラブライブ！シリーズのキャラクター・キャストを二択で選んでいくだけで、あなただけの推しランキングが作れるソーターです。"
+    />
+    <link rel="canonical" href="https://f-a24.github.io/ll-choose/" />
+
+    <!-- SNS で共有したときのカード表示 (OGP の画像 URL は絶対 URL が必須) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LoveLive! Choose" />
+    <meta property="og:title" content="LoveLive! Choose" />
+    <meta
+      property="og:description"
+      content="二択でつくる、あなたのランキング。ラブライブ！シリーズの推しランキングを作れるソーターです。"
+    />
+    <meta property="og:url" content="https://f-a24.github.io/ll-choose/" />
+    <meta
+      property="og:image"
+      content="https://f-a24.github.io/ll-choose/og-image.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="LoveLive! Choose ロゴ" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- ロゴ (LCP 要素) は JS の描画後に見つかるため、HTML の時点で先読みしておく -->
     <link
-      href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="image"
+      href="/logo-1x.webp"
+      imagesrcset="%BASE_URL%logo-1x.webp 1x, %BASE_URL%logo-2x.webp 2x, %BASE_URL%logo-3x.webp 3x"
+      fetchpriority="high"
     />
   </head>
   <body>
